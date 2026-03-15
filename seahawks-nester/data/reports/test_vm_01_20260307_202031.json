@@ -1,0 +1,114 @@
+{
+  "scan_id": "scan_20260307_192028",
+  "franchise_id": "test_vm_01",
+  "franchise_name": "Test Ubuntu VM",
+  "timestamp": "2026-03-07T19:20:28.848820",
+  "harvester_version": "1.0.0",
+  "network": "192.168.21.0/24",
+  "hosts": [
+    {
+      "ip": "192.168.21.134",
+      "hostname": "user",
+      "state": "up",
+      "mac_address": "Unknown",
+      "vendor": "Unknown",
+      "os": {
+        "name": "Unknown",
+        "accuracy": 0
+      },
+      "ports": [
+        {
+          "port": 22,
+          "state": "open",
+          "service": "ssh",
+          "version": "9.6p1 Ubuntu 3ubuntu13.14",
+          "product": "OpenSSH"
+        },
+        {
+          "port": 80,
+          "state": "closed",
+          "service": "http",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 443,
+          "state": "closed",
+          "service": "https",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 3389,
+          "state": "closed",
+          "service": "ms-wbt-server",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 8080,
+          "state": "closed",
+          "service": "http-proxy",
+          "version": "",
+          "product": ""
+        }
+      ]
+    },
+    {
+      "ip": "192.168.21.2",
+      "hostname": "_gateway",
+      "state": "up",
+      "mac_address": "Unknown",
+      "vendor": "Unknown",
+      "os": {
+        "name": "Unknown",
+        "accuracy": 0
+      },
+      "ports": [
+        {
+          "port": 22,
+          "state": "closed",
+          "service": "ssh",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 80,
+          "state": "closed",
+          "service": "http",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 443,
+          "state": "closed",
+          "service": "https",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 3389,
+          "state": "closed",
+          "service": "ms-wbt-server",
+          "version": "",
+          "product": ""
+        },
+        {
+          "port": 8080,
+          "state": "closed",
+          "service": "http-proxy",
+          "version": "",
+          "product": ""
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_hosts": 2,
+    "hosts_up": 2,
+    "hosts_down": 0,
+    "total_ports_open": 1
+  },
+  "wan_latency_ms": null,
+  "scan_duration_seconds": 2.7
+}

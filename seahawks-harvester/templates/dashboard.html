@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seahawks Harvester - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #002244 0%, #69be28 100%);
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #002244;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            color: #69be28;
+            font-size: 1.2em;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .status-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .status-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .status-card h3 {
+            color: #002244;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .status-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #69be28;
+        }
+        
+        .status-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .status-online {
+            background: #69be28;
+            color: white;
+        }
+        
+        .status-offline {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .hosts-table {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .hosts-table h2 {
+            color: #002244;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #002244;
+            color: white;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .host-state-up {
+            color: #69be28;
+            font-weight: bold;
+        }
+        
+        .host-state-down {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2em;
+        }
+        
+        .refresh-info {
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Seahawks Harvester</h1>
+            <p class="subtitle">Dashboard de Supervision Locale</p>
+        </div>
+        
+        <div class="refresh-info">
+            Actualisation automatique toutes les 30 secondes | Dernière mise à jour: <span id="lastUpdate">--:--:--</span>
+        </div>
+        
+        <div class="status-grid">
+            <div class="status-card">
+                <h3>🏢 Franchise</h3>
+                <div class="status-value" id="franchiseName" style="font-size: 1.5em;">Chargement...</div>
+                <div class="status-label" id="franchiseId">ID: --</div>
+            </div>
+            
+            <div class="status-card">
+                <h3>📊 État du Scanner</h3>
+                <span id="statusBadge" class="status-badge status-offline">OFFLINE</span>
+                <div class="status-label" style="margin-top: 10px;">Version: <span id="version">--</span></div>
+            </div>
+            
+
+            <div class="status-card">
+                <h3>🌐 Latence WAN</h3>
+                <div class="status-value" id="wanLatency" style="font-size: 2em;">-- ms</div>
+                <div class="status-label">Vers Internet</div>
+            </div>
+            
+            <div class="status-card">
+                <h3>🕐 Dernier Scan</h3>c'
+                <div class="status-value" id="lastScan" style="font-size: 1.2em;">Jamais</div>
+                <div class="status-label" id="lastScanAgo">--</div>
+            </div>
+        </div>
+        
+        <div class="hosts-table">
+            <h2>📋 Équipements Découverts</h2>
+            <table id="hostsTable">
+                <thead>
+                    <tr>
+                        <th>Adresse IP</th>
+                        <th>Nom d'hôte</th>
+                        <th>État</th>
+                        <th>Adresse MAC</th>
+                        <th>Fournisseur</th>
+                        <th>Système</th>
+                        <th>Ports</th>
+                    </tr>
+                </thead>
+                <tbody id="hostsBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center;">Chargement des données...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 Seahawks Monitoring System | Développé pour 32 franchises NFL</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                Mode autonome activé | Logs en JSON structuré | Principe du moindre privilège appliqué
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Fonction pour formater la date
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('fr-FR');
+        }
+        
+        // Fonction pour calculer le temps écoulé
+        function timeAgo(seconds) {
+            if (seconds < 60) return `Il y a ${seconds}s`;
+            if (seconds < 3600) return `Il y a ${Math.floor(seconds / 60)}min`;
+            if (seconds < 86400) return `Il y a ${Math.floor(seconds / 3600)}h`;
+            return `Il y a ${Math.floor(seconds / 86400)}j`;
+        }
+        
+        // Fonction pour charger le statut
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                // Mise à jour des cartes de statut
+                document.getElementById('franchiseName').textContent = data.franchise_name;
+                document.getElementById('franchiseId').textContent = `ID: ${data.franchise_id}`;
+                document.getElementById('version').textContent = data.version;
+                document.getElementById('equipmentCount').textContent = data.equipment_count;
+                
+                const statusBadge = document.getElementById('statusBadge');
+                if (data.status === 'online') {
+                    statusBadge.textContent = 'ONLINE';
+                    statusBadge.className = 'status-badge status-online';
+                } else {
+                    statusBadge.textContent = 'OFFLINE';
+                    statusBadge.className = 'status-badge status-offline';
+                }
+                
+                if (data.wan_latency_ms) {
+                    document.getElementById('wanLatency').textContent = `${data.wan_latency_ms} ms`;
+                } else {
+                    document.getElementById('wanLatency').textContent = '-- ms';
+                }
+                
+                if (data.last_scan) {
+                    document.getElementById('lastScan').textContent = formatDateTime(data.last_scan);
+                    document.getElementById('lastScanAgo').textContent = timeAgo(data.last_scan_ago_seconds);
+                }
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement du statut:', error);
+            }
+        }
+        
+        // Fonction pour charger les hôtes
+        async function loadHosts() {
+            try {
+                const response = await fetch('/api/hosts');
+                const hosts = await response.json();
+                
+                const tbody = document.getElementById('hostsBody');
+                
+                if (hosts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Aucun équipement détecté</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = hosts.map(host => `
+                    <tr>
+                        <td><strong>${host.ip}</strong></td>
+                        <td>${host.hostname}</td>
+                        <td class="host-state-${host.state}">${host.state.toUpperCase()}</td>
+                        <td>${host.mac_address}</td>
+                        <td>${host.vendor}</td>
+                        <td>${host.os}</td>
+                        <td><span style="background: #002244; color: white; padding: 3px 8px; border-radius: 5px;">${host.ports_count}</span></td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement des hôtes:', error);
+            }
+        }
+        
+        // Fonction pour tout actualiser
+        function refresh() {
+            loadStatus();
+            loadHosts();
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('fr-FR');
+        }
+        
+        // Chargement initial
+        refresh();
+        
+        // Actualisation automatique toutes les 30 secondes
+        setInterval(refresh, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  harvester:
+    build: .
+    image: seahawks-harvester:1.0.0
+    container_name: seahawks-harvester
+    network_mode: host
+    cap_add:
+      - NET_RAW
+    volumes:
+      - ./reports:/app/reports
+      - ./logs:/app/logs
+      - ./config.json:/app/config.json
+    restart: unless-stopped
+    command: python harvester.py
+    healthcheck:
+      test: ["CMD", "test", "-f", "/app/reports/latest_report.json"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+
+  dashboard:
+    image: seahawks-harvester:1.0.0
+    container_name: seahawks-dashboard
+    network_mode: host
+    volumes:
+      - ./reports:/app/reports
+      - ./logs:/app/logs
+      - ./config.json:/app/config.json
+    restart: unless-stopped
+    command: python dashboard.py
+    depends_on:
+      - harvester
